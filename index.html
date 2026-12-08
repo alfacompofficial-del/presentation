@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlfaComp.uz — Презентация архитектуры и технологий проекта</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root,
+    html.dark {
+      --bg: #050a14;
+      --bg-grad: radial-gradient(circle at 18% 18%, rgba(0, 102, 255, 0.22), transparent 45%),
+                 radial-gradient(circle at 82% 82%, rgba(56, 189, 248, 0.14), transparent 45%);
+      --surface: #0b1324;
+      --surface-2: #101c34;
+      --border: rgba(255, 255, 255, 0.1);
+      --border-accent: rgba(0, 102, 255, 0.45);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --dim: #64748b;
+      --blue: #0066ff;
+      --cyan: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+    }
+
+    html.light {
+      --bg: #f1f5fb;
+      --bg-grad: radial-gradient(circle at 18% 18%, rgba(0, 102, 255, 0.1), transparent 45%),
+                 radial-gradient(circle at 82% 82%, rgba(56, 189, 248, 0.1), transparent 45%);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --border: #e2e8f0;
+      --border-accent: rgba(0, 102, 255, 0.4);
+      --text: #0f172a;
+      --muted: #475569;
+      --dim: #64748b;
+      --blue: #0066ff;
+      --cyan: #0284c7;
+      --green: #059669;
+      --amber: #d97706;
+      --shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Inter", system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-grad),
+        linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 48px 48px, 48px 48px;
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    /* Top Chrome Bar */
+    .topbar {
+      height: 60px;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(16px);
+      z-index: 20;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-tag {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid var(--border-accent);
+      font-weight: 600;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-icon {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .btn-icon:hover {
+      border-color: var(--blue);
+      color: var(--blue);
+    }
+
+    .btn-primary {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+      box-shadow: 0 4px 16px rgba(0, 102, 255, 0.35);
+    }
+
+    .btn-primary:hover {
+      background: #1a75ff;
+      color: #fff;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      height: 3px;
+      background: var(--border);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--blue), var(--cyan));
+      transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 32px;
+      overflow-y: auto;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      animation: slideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .slide.active {
+      display: block;
+    }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(14px) scale(0.99); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Slide Typography & Layout */
+    .eyebrow {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--blue);
+      margin-bottom: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .slide-title {
+      font-size: clamp(28px, 3.8vw, 46px);
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      margin-bottom: 14px;
+    }
+
+    .slide-sub {
+      font-size: clamp(14px, 1.3vw, 17px);
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 780px;
+      margin-bottom: 28px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+
+    @media (max-width: 960px) {
+      .grid-3, .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 680px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+      .stage { padding: 16px; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+
+    .card-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 8px;
+      background: rgba(0, 102, 255, 0.14);
+      color: var(--cyan);
+      margin-bottom: 12px;
+    }
+
+    .card-badge.green { background: rgba(16, 185, 129, 0.14); color: var(--green); }
+    .card-badge.amber { background: rgba(245, 158, 11, 0.14); color: var(--amber); }
+
+    .card h3 {
+      font-size: 17px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      letter-spacing: -0.01em;
+    }
+
+    .card p {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    .list {
+      list-style: none;
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .list li {
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.45;
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--blue);
+      font-weight: 700;
+    }
+
+    .list li strong {
+      color: var(--text);
+    }
+
+    /* Architecture Flow Diagram */
+    .flow-row {
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .flow-node {
+      flex: 1;
+      min-width: 175px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      position: relative;
+    }
+
+    .flow-node.highlight {
+      border-color: var(--blue);
+      background: linear-gradient(145deg, rgba(0, 102, 255, 0.14), var(--surface));
+    }
+
+    .flow-step {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: var(--cyan);
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .flow-node h4 {
+      font-size: 15px;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .flow-node p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stat-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      text-align: center;
+    }
+
+    .stat-num {
+      font-size: 28px;
+      font-weight: 900;
+      color: var(--blue);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Bottom Footer Nav */
+    .footer-nav {
+      height: 58px;
+      padding: 0 28px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      font-size: 12.5px;
+      color: var(--dim);
+    }
+
+    .dots {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      cursor: pointer;
+      transition: all 0.2s ease;
+      border: none;
+    }
+
+    .dot.active {
+      width: 24px;
+      background: var(--blue);
+    }
+
+    .kbd {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+        <path d="M 18 4 L 4 32 L 11 32 L 18 17.5 L 25 32 L 32 32 Z" fill="#0066ff" />
+        <path d="M 18 4 L 32 32 L 25 32 L 18 17.5 Z" fill="#38bdf8" />
+      </svg>
+      <span>AlfaComp.uz</span>
+      <span class="brand-tag">ПРЕЗЕНТАЦИЯ ПРОЕКТА</span>
+    </div>
+
+    <div class="controls">
+      <button class="btn-icon" onclick="toggleTheme()" title="Переключить тему">
+        <span id="themeIcon">🌙</span>
+        <span id="themeText">Тёмная / Светлая</span>
+      </button>
+      <button class="btn-icon" onclick="toggleFullscreen()" title="На весь экран (F)">
+        ⛶ Полный экран
+      </button>
+      <button class="btn-icon" onclick="prevSlide()">← Назад</button>
+      <button class="btn-icon btn-primary" onclick="nextSlide()">Далее →</button>
+    </div>
+  </header>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill" style="width: 11%"></div>
+  </div>
+
+  <!-- Slides Stage -->
+  <main class="stage">
+    <!-- SLIDE 1: HERO -->
+    <section class="slide active" data-title="Введение">
+      <div class="eyebrow">01 / ОБЗОР ПРОЕКТА</div>
+      <h1 class="slide-title">
+        Экосистема <span style="color: var(--blue)">AlfaComp.uz</span>
+      </h1>
+      <p class="slide-sub">
+        Современная платформа для продажи компьютерной техники, мониторов и ИБП в Ташкенте (базар «Малика», блок А27): веб-витрина с SSR/SEO, Telegram-бот с Mini App, AI-ассистент и защищённая админ-панель.
+      </p>
+
+      <div class="grid-4" style="margin-bottom: 22px;">
+        <div class="stat-box">
+          <div class="stat-num">166+</div>
+          <div class="stat-label">Товаров в живой БД Supabase</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">Next.js 14</div>
+          <div class="stat-label">Молниеносный SSR & SEO</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">2 темы</div>
+          <div class="stat-label">Тёмная и светлая витрина</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">4 модуля</div>
+          <div class="stat-label">Сайт · Бот · AI · Админка</div>
+        </div>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-badge">🌐 Веб-витрина</div>
+          <h3>alfacomp.uz</h3>
+          <p>Быстрый каталог с мгновенной фильтрацией, карточками товаров, корзиной, избранным и адаптацией под смартфоны.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge green">🤖 Telegram-бот + Mini App</div>
+          <h3>@alfacomputers_bot</h3>
+          <p>Полноценный магазин прямо внутри Telegram: просмотр каталога, поиск и оформление заказа в 1 клик.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge amber">🔒 Админ-панель</div>
+          <h3>Только localhost</h3>
+          <p>Управление ценами в USD/UZS, остатками, заказами, курсом валют, SEO и аналитикой. Закрыта от публичного доступа.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: PIPELINE (PINTEREST -> CHATGPT -> GITHUB -> RENDER/VERCEL -> ALFACOMP.UZ) -->
+    <section class="slide" data-title="Путь создания и автодеплой">
+      <div class="eyebrow">02 / ОТ ДИЗАЙНА ДО ПРОДАКШЕНА ЗА СЕКУНДЫ</div>
+      <h1 class="slide-title">Как создаётся и обновляется сайт</h1>
+      <p class="slide-sub">
+        Полный цикл от поиска стиля до мгновенного обновления живого сайта: каждое сохранение кода в GitHub автоматически попадает на Render / Vercel и обновляет <strong>alfacomp.uz</strong> за считанные секунды.
+      </p>
+
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="flow-step">1. PINTEREST</div>
+          <h4>Поиск стиля и шаблона</h4>
+          <p>Находим понравившийся современный дизайн витрины, цветовую палитру и расположение блоков.</p>
+        </div>
+        <div class="flow-node">
+          <div class="flow-step">2. CHATGPT</div>
+          <h4>Макет под наши товары</h4>
+          <p>ChatGPT перегенерирует выбранный шаблон под электронику AlfaComp — получаем готовый визуальный показ того, как должен выглядеть сайт.</p>
+        </div>
+        <div class="flow-node highlight">
+          <div class="flow-step">3. ANTIGRAVITY</div>
+          <h4>Превращение в код</h4>
+          <p>AI-инженер переносит макет в реальный рабочий проект на Next.js, подключает базу Supabase, бота и админку.</p>
+        </div>
+        <div class="flow-node">
+          <div class="flow-step">4. GITHUB</div>
+          <h4>Хранение и обновления</h4>
+          <p>Весь код и история версий лежат в репозитории GitHub. Любая правка отправляется командой <code>git push</code>.</p>
+        </div>
+        <div class="flow-node highlight">
+          <div class="flow-step">5. RENDER / VERCEL</div>
+          <h4>Автосборка (CI/CD)</h4>
+          <p>Платформа сама видит новое обновление в GitHub, автоматически собирает проект и проверяет его без ручной настройки.</p>
+        </div>
+        <div class="flow-node">
+          <div class="flow-step">6. ALFACOMP.UZ</div>
+          <h4>На сайте за секунды</h4>
+          <p>Через считанные секунды новая версия уже работает в сети на домене <strong>alfacomp.uz</strong> для всех покупателей.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Почему эта схема удобна для бизнеса?</h3>
+        <ul class="list">
+          <li><strong>Показ до разработки:</strong> благодаря связке <strong>Pinterest → ChatGPT</strong> сразу видно итоговый стиль сайта под реальные товары ещё до написания кода.</li>
+          <li><strong>Нулевой простой:</strong> при каждом обновлении в <strong>GitHub</strong> <strong>Render / Vercel</strong> собирает новую версию в фоне и переключает домен <strong>alfacomp.uz</strong> мгновенно без отключения магазина.</li>
+          <li><strong>Безопасный откат:</strong> в GitHub сохранена вся история изменений — любую версию можно вернуть в 1 клик.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: ARCHITECTURE -->
+    <section class="slide" data-title="Архитектура">
+      <div class="eyebrow">03 / КАК ВСЁ РАБОТАЕТ ВМЕСТЕ</div>
+      <h1 class="slide-title">Общая архитектура системы</h1>
+      <p class="slide-sub">
+        Все части проекта работают синхронно с единой базой данных. Изменение цены или товара в админке мгновенно обновляет сайт, SEO-карту и Telegram-бота.
+      </p>
+
+      <div class="flow-row">
+        <div class="flow-node">
+          <div class="flow-step">ШАГ 1 · КЛИЕНТ</div>
+          <h4>Браузер / Telegram</h4>
+          <p>Покупатель заходит на сайт <strong>alfacomp.uz</strong> или открывает Mini App в боте <strong>@alfacomputers_bot</strong>.</p>
+        </div>
+        <div class="flow-node highlight">
+          <div class="flow-step">ШАГ 2 · СЕРВЕР & ХОСТИНГ</div>
+          <h4>Next.js 14 на Vercel</h4>
+          <p>Отдаёт готовые HTML-страницы (SSR/ISR) для быстрой загрузки и индексации в Google и Яндексе.</p>
+        </div>
+        <div class="flow-node">
+          <div class="flow-step">ШАГ 3 · ДАННЫЕ</div>
+          <h4>Supabase + Firebase</h4>
+          <p><strong>Supabase</strong> хранит товары, цены, отзывы и курс USD. <strong>Firebase</strong> считает онлайн-посетителей в реальном времени.</p>
+        </div>
+        <div class="flow-node">
+          <div class="flow-step">ШАГ 4 · ЗАКАЗ</div>
+          <h4>Webhook & Менеджер</h4>
+          <p>Заказ мгновенно приходит чеком покупателю и уведомлением владельцу/менеджеру в Telegram + в CRM админки.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Почему разделены витрина и админка?</h3>
+        <ul class="list">
+          <li><strong>Безопасность:</strong> на публичном сайте путь <code>/admin</code> всегда отдаёт ошибку <code>404</code>.</li>
+          <li><strong>Приватность:</strong> отдельная админ-панель проверяет домен и запускается только локально с <code>localhost</code>.</li>
+          <li><strong>Производительность:</strong> тяжёлые графики, экспорт Excel/ZIP и CRM-таблицы админки не замедляют загрузку сайта для покупателей.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ANTIGRAVITY & AI -->
+    <section class="slide" data-title="Antigravity и AI">
+      <div class="eyebrow">04 / РАЗРАБОТКА И ИСКУССТВЕННЫЙ ИНТЕЛЛЕКТ</div>
+      <h1 class="slide-title">Antigravity, Google Gemini & GitHub</h1>
+      <p class="slide-sub">
+        Инструменты искусственного интеллекта использовались как при создании самой платформы, так и внутри сайта для помощи покупателям.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-badge">🚀 AI-среда разработки</div>
+          <h3>Antigravity (Google DeepMind)</h3>
+          <p>Агентный AI-инструмент, с помощью которого выполнена вся инженерия проекта:</p>
+          <ul class="list">
+            <li>Миграция проекта с Vite SPA на <strong>Next.js 14 App Router</strong>.</li>
+            <li>Редизайн тёмной и светлой витрины и адаптация под мобильные экраны.</li>
+            <li>Настройка Telegram-бота, Mini App и SEO под Яндекс и Google.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-badge green">🤖 AI-консультант на сайте</div>
+          <h3>Google Gemini API</h3>
+          <p>Интеллектуальный чат-виджет прямо в магазине (<code>AIChatWidget</code>):</p>
+          <ul class="list">
+            <li>Подбирает комплектующие, мониторы и ИБП по запросу клиента.</li>
+            <li>Понимает <strong>текстовые и голосовые сообщения</strong> (встроенный диктофон).</li>
+            <li>Может сразу открыть нужный товар или добавить его в корзину.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-badge amber">📦 Версионирование</div>
+          <h3>Git & GitHub</h3>
+          <p>Хранение исходного кода и автоматизация релизов:</p>
+          <ul class="list">
+            <li><strong>Витрина:</strong> <code>abdullohlox001-ship-it/alfacomp</code> (автодеплой на Vercel).</li>
+            <li><strong>Резерв:</strong> <code>alfacompofficial-del/star-gifter-bot</code>.</li>
+            <li><strong>Админка:</strong> <code>alfacompofficial-del/admin-alfacomp</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: FRONTEND -->
+    <section class="slide" data-title="Фронтенд витрины">
+      <div class="eyebrow">05 / ФРОНТЕНД ВИТРИНЫ</div>
+      <h1 class="slide-title">Стек клиентской части сайта</h1>
+      <p class="slide-sub">
+        Каждый инструмент на фронтенде отвечает за скорость отклика, плавность интерфейса и удобство покупок с любого устройства.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-badge">⚡ Фреймворк</div>
+          <h3>Next.js 14 (App Router)</h3>
+          <p>Обеспечивает серверный рендеринг (SSR) и кэширование (ISR). Поисковики видят готовый HTML с ценами и описаниями товаров, а переходы между категориями происходят мгновенно без перезагрузки.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge">⚛️ Основа и типизация</div>
+          <h3>React 18 + TypeScript</h3>
+          <p>Компонентный подход и строгая типизация данных о товарах, корзине и заказах — защищает от ошибок при отображении цен и характеристик.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge">🎨 Стили и Темы</div>
+          <h3>Tailwind CSS + CSS-переменные</h3>
+          <p>Адаптивная сетка под ПК и телефоны + мгновенное переключение <strong>Тёмной и Светлой темы</strong> с сохранением выбора пользователя.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge green">✨ Анимации</div>
+          <h3>Framer Motion</h3>
+          <p>Плавное появление модальных окон товаров, выдвижная корзина, профиль и микро-анимации кнопок.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge green">🔄 Состояние и кэш</div>
+          <h3>TanStack React Query</h3>
+          <p>Автоматическое кэширование каталога на клиенте, быстрое обновление данных без лишних запросов к серверу.</p>
+        </div>
+        <div class="card">
+          <div class="card-badge amber">🧩 UI и Иконки</div>
+          <h3>Radix UI · Lucide · Three.js · Sonner</h3>
+          <p>Доступные диалоги и вкладки (Radix), векторные иконки (Lucide), 3D-эффекты (Three.js) и тост-уведомления (Sonner).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: BACKEND & DATABASE -->
+    <section class="slide" data-title="База данных и Бэкенд">
+      <div class="eyebrow">06 / ДАННЫЕ И СЕРВЕРНАЯ ЛОГИКА</div>
+      <h1 class="slide-title">Supabase, Firebase и Serverless</h1>
+      <p class="slide-sub">
+        Облачная бессерверная (Serverless) архитектура без необходимости содержать отдельный круглосуточный VPS-сервер.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-badge green">🗄 Основная БД (PostgreSQL)</div>
+          <h3>Supabase</h3>
+          <p>Выполняет роль главного хранилища и REST API для всего проекта:</p>
+          <ul class="list">
+            <li><strong>Таблица товаров:</strong> названия, бренды, категории, цены, наличие, характеристики, фото и приоритет показа.</li>
+            <li><strong>Курс валют:</strong> централизованное хранение курса USD → UZS, автоматически пересчитывает все цены на сайте и в боте.</li>
+            <li><strong>Аналитика и отзывы:</strong> подсчёт просмотров, лайков, оценок звёздами и телеметрия посещений.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-badge">🔥 Live-метрики + Serverless</div>
+          <h3>Firebase Realtime DB & Next.js API</h3>
+          <p>Дополняет Supabase мгновенной синхронизацией и обработкой событий:</p>
+          <ul class="list">
+            <li><strong>Firebase Realtime Database:</strong> отслеживает количество устройств и пользователей онлайн прямо сейчас.</li>
+            <li><strong>Serverless API Route (<code>/api/telegram/webhook</code>):</strong> серверный обработчик на Vercel, который принимает сообщения от Telegram-бота и оформляет заказы без отдельного сервера.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 7: TELEGRAM -->
+    <section class="slide" data-title="Telegram-экосистема">
+      <div class="eyebrow">07 / TELEGRAM BOT & MINI APP</div>
+      <h1 class="slide-title">Торговля прямо внутри Telegram</h1>
+      <p class="slide-sub">
+        Бот <strong>@alfacomputers_bot</strong> интегрирован с тем же каталогом Supabase, что и сайт, поэтому цены и остатки всегда совпадают на 100%.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-badge">⚡ Команды и триггеры</div>
+          <h3>Telegram Bot API (Webhook)</h3>
+          <ul class="list">
+            <li>Команды: <code>/start</code>, <code>/shop</code>, <code>/catalog</code>, <code>/categories</code>, <code>/cart</code>.</li>
+            <li>Реакция на слово <strong>«Магазин»</strong> — мгновенно выдаёт кнопку запуска Mini App.</li>
+            <li>Листание товаров карточками с фото прямо в чате.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-badge green">🛍 Веб-приложение в чате</div>
+          <h3>Telegram Mini App (tg-widget)</h3>
+          <ul class="list">
+            <li>Открывается по кнопке <strong>«🛒 Магазин»</strong> без перехода в браузер.</li>
+            <li>Живой поиск, фильтр по категориям, корзина и динамический курс UZS.</li>
+            <li>Оформление заказа в 1 нажатие с подстановкой данных пользователя Telegram.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-badge amber">🧾 Мгновенные уведомления</div>
+          <h3>Чеки и связь с менеджером</h3>
+          <ul class="list">
+            <li>Покупатель сразу получает красивый HTML-чек с адресом самовывоза (<strong>базар «Малика», блок А27</strong>).</li>
+            <li>Администратор и менеджер (<code>@ALIBABO777</code>) мгновенно видят состав заказа и контакты клиента.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 8: ADMIN & SECURITY -->
+    <section class="slide" data-title="Админ-панель">
+      <div class="eyebrow">08 / УПРАВЛЕНИЕ И ЗАЩИТА</div>
+      <h1 class="slide-title">Админ-панель и безопасность</h1>
+      <p class="slide-sub">
+        Отдельное быстрое приложение на <strong>Vite + React 18</strong> в едином стиле с витриной, созданное для ежедневной работы владельца магазина.
+      </p>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-badge">📊 Возможности управления</div>
+          <h3>Функционал админ-панели</h3>
+          <ul class="list">
+            <li><strong>Редактор каталога:</strong> быстрое изменение цен в USD (с автоконвертацией в UZS), названий, фото, характеристик и порядка (Drag & Drop).</li>
+            <li><strong>Массовые операции & Экспорт (JSZip):</strong> пакетное редактирование, выгрузка каталога в CSV/Excel и скачивание всех фото в ZIP.</li>
+            <li><strong>Аналитика (Recharts) & CRM:</strong> графики категорий, учёт заказов, SEO-аудит, история изменений и география посетителей.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <div class="card-badge amber">🛡 Многоуровневая защита</div>
+          <h3>Почему админка недоступна извне</h3>
+          <ul class="list">
+            <li><strong>Строго только <code>localhost</code>:</strong> проверка в <code>useAdminAccess</code> полностью блокирует вход с любого публичного домена или чужого IP.</li>
+            <li><strong>На основном сайте <code>/admin</code> → 404:</strong> злоумышленники даже не видят форму входа.</li>
+            <li><strong>Защита формы входа:</strong> проверка от SQL-инъекций, XSS-фильтрация и блокировка подбора пароля (Rate Limit: 20 попыток).</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 9: HOSTING, DOMAIN & SEO -->
+    <section class="slide" data-title="Хостинг и SEO">
+      <div class="eyebrow">09 / ИНФРАСТРУКТУРА И ПРОДВИЖЕНИЕ</div>
+      <h1 class="slide-title">Vercel, Webname (Домен) и SEO</h1>
+      <p class="slide-sub">
+        Настроена полная техническая оптимизация для высоких позиций в поиске <strong>Яндекса</strong> и <strong>Google</strong> по Узбекистану.
+      </p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-badge">☁️ Хостинг & Деплой</div>
+          <h3>Vercel (+ ранее Render)</h3>
+          <p>Облачная платформа автоматически собирает проект из GitHub при каждом <code>git push</code>, обеспечивает глобальный CDN, HTTPS-сертификат и работу Serverless-функций.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-badge green">🌍 Доменное имя (Webname)</div>
+          <h3>alfacomp.uz</h3>
+          <p>Региональный домен в зоне <code>.uz</code> повышает доверие клиентов в Узбекистане и даёт приоритет в локальной выдаче. Настроен 301-редирект с <code>www.alfacomp.uz</code> на чистый <code>alfacomp.uz</code>.</p>
+        </div>
+
+        <div class="card">
+          <div class="card-badge amber">🔎 Поисковая оптимизация</div>
+          <h3>Яндекс Вебмастер & Schema.org</h3>
+          <ul class="list">
+            <li><strong>JSON-LD разметка:</strong> <code>Organization</code>, <code>Store</code>, <code>WebSite</code>, <code>Product</code> с адресом, телефоном и ценами.</li>
+            <li><strong>Динамический <code>sitemap.xml</code>:</strong> автоматически включает все категории и 166+ товаров.</li>
+            <li><strong><code>robots.txt</code>:</strong> отдельные директивы для <code>YandexBot</code> и <code>Googlebot</code>, закрыт <code>/admin</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 10: SUMMARY -->
+    <section class="slide" data-title="Итоги">
+      <div class="eyebrow">10 / ИТОГОВАЯ КАРТА ТЕХНОЛОГИЙ</div>
+      <h1 class="slide-title">Шпаргалка по стеку проекта</h1>
+      <p class="slide-sub">
+        Полная сводка всех инструментов, готовая к ответам на вопросы после презентации.
+      </p>
+
+      <div class="grid-2" style="margin-bottom: 20px;">
+        <div class="card">
+          <h3>💻 Разработка и Витрина</h3>
+          <ul class="list">
+            <li><strong>Antigravity:</strong> AI-разработка архитектуры, редизайн и интеграции.</li>
+            <li><strong>Next.js 14 + React 18 + TypeScript:</strong> основа сайта, SSR/SEO и API.</li>
+            <li><strong>Tailwind CSS + Framer Motion + Lucide:</strong> адаптивный дизайн (Dark/Light).</li>
+            <li><strong>Google Gemini API:</strong> умный AI-чат-консультант с голосом.</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>☁️ Данные, Бот, Админка и Хостинг</h3>
+          <ul class="list">
+            <li><strong>Supabase + Firebase:</strong> база товаров/курса и онлайн-метрики.</li>
+            <li><strong>Telegram Bot API + Mini App:</strong> продажи и чеки в Telegram.</li>
+            <li><strong>Vite + Recharts + JSZip:</strong> изолированная <code>localhost</code>-админка.</li>
+            <li><strong>GitHub + Vercel + Webname (alfacomp.uz) + SEO:</strong> деплой и продвижение в Google/Яндексе.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card" style="text-align: center; border-color: var(--border-accent);">
+        <h3 style="font-size: 20px; margin-bottom: 6px;">Спасибо за внимание!</h3>
+        <p>Готов ответить на вопросы по архитектуре, инструментам и работе магазина <strong>AlfaComp.uz</strong>.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation -->
+  <footer class="footer-nav">
+    <div>
+      Слайд <strong id="slideCounter" style="color: var(--text)">1 / 10</strong> ·
+      <span id="slideName">Введение</span>
+    </div>
+
+    <div class="dots" id="dotsContainer"></div>
+
+    <div style="display: flex; align-items: center; gap: 8px;">
+      <span class="kbd">←</span>
+      <span class="kbd">→</span>
+      <span>или</span>
+      <span class="kbd">Space</span>
+      <span>для переключения</span>
+    </div>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dotsContainer = document.getElementById("dotsContainer");
+    const progressFill = document.getElementById("progressFill");
+    const slideCounter = document.getElementById("slideCounter");
+    const slideName = document.getElementById("slideName");
+    let current = 0;
+
+    // Build pagination dots
+    slides.forEach((s, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "dot" + (idx === 0 ? " active" : "");
+      btn.title = s.dataset.title || `Слайд ${idx + 1}`;
+      btn.onclick = () => goToSlide(idx);
+      dotsContainer.appendChild(btn);
+    });
+
+    function goToSlide(index) {
+      if (index < 0 || index >= slides.length) return;
+      slides[current].classList.remove("active");
+      dotsContainer.children[current].classList.remove("active");
+      current = index;
+      slides[current].classList.add("active");
+      dotsContainer.children[current].classList.add("active");
+
+      const pct = Math.round(((current + 1) / slides.length) * 100);
+      progressFill.style.width = pct + "%";
+      slideCounter.textContent = `${current + 1} / ${slides.length}`;
+      slideName.textContent = slides[current].dataset.title || "";
+    }
+
+    function nextSlide() {
+      goToSlide((current + 1) % slides.length);
+    }
+
+    function prevSlide() {
+      goToSlide((current - 1 + slides.length) % slides.length);
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.classList.contains("dark");
+      html.classList.remove("dark", "light");
+      html.classList.add(isDark ? "light" : "dark");
+      document.getElementById("themeIcon").textContent = isDark ? "☀️" : "🌙";
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        nextSlide();
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        prevSlide();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      }
+    });
+  </script>
+</body>
+</html>
